@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="page.title">النظام الوطني للإحصاء الفلاحي 2025</title>
+    
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Chart.js للرسوم البيانية -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    
+</head>
+<body>
+   
+  <!-- شاشة الافتتاحية / Écran de démarrage -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-content">
+            <div class="splash-logo">
+                <i class="fas fa-leaf"></i>
+            </div>
+            <h1 class="splash-title" data-i18n="splash.title">النظام الوطني للإحصاء الفلاحي</h1>
+            <p class="splash-subtitle" data-i18n="splash.subtitle">الجمهورية الجزائرية الديمقراطية الشعبية</p>
+            <div class="splash-loader">
+                <div class="splash-progress" id="splashProgress"></div>
+            </div>
+            <div class="splash-text" id="splashText" data-i18n="splash.loading">جاري تحميل النظام...</div>
+        </div>
+    </div>
+
+    <!-- لوحة الإشعارات المنبثقة / Panneau de notifications -->
+    <div class="notifications-panel" id="notificationsPanel">
+        <div class="notifications-header">
+            <h3 data-i18n="notifications.header">آخر الإشعارات</h3>
+        </div>
+        <div id="notificationsList">
+            <!-- سيتم ملؤها ديناميكياً -->
+        </div>
+    </div>
+
+    <!-- الحاوية الرئيسية / Conteneur principal -->
+    <div class="main-container">
+        <!-- القائمة الجانبية / Barre latérale -->
+        <div class="sidebar">
+            <div style="margin-top: 10px; padding: 0 15px;"></div>
+            <div class="menu-divider"></div>
+
+            <h2 data-i18n="sidebar.mainMenu">القائمة الرئيسية</h2>
+            
+            <div class="menu-item active" onclick="showPage('dashboard')">
+                <i class="fas fa-home"></i>
+                <span data-i18n="sidebar.dashboard">لوحة التحكم</span>
+            </div>
+            
+            <div class="menu-item" onclick="showPage('farmers')">
+                <i class="fas fa-users"></i>
+                <span data-i18n="sidebar.farmers">قائمة الفلاحين</span>
+                <span class="badge" style="position: static; margin-right: auto;" id="sidebarFarmerCount">0</span>
+            </div>
+
+            <div class="menu-item" onclick="showPage('reports')">
+                <i class="fas fa-chart-bar"></i>
+                <span data-i18n="sidebar.reports">التقارير</span>
+            </div>
+            
+            <div class="menu-divider"></div>
+            
+            <div class="menu-item" onclick="showPage('statistics')">
+                <i class="fas fa-chart-line"></i>
+                <span data-i18n="sidebar.statistics">الإحصائيات التفصيلية</span>
+            </div>
+
+            <div class="menu-item" onclick="showPage('maps')">
+                <i class="fas fa-map-marked-alt"></i>
+                <span data-i18n="sidebar.maps">الخريطة التفاعلية</span>
+            </div>
+
+            <div class="menu-divider"></div>
+
+             <button onclick="window.location.href='profile.html'" style="width:100%;padding:8px 12px;border-radius:20px;border:2px solid #D4AF37;background:transparent;color:#1C4B2D;cursor:pointer;font-size:13px;font-family:inherit;display:flex;align-items:center;gap:8px;justify-content:center;transition:all 0.3s;margin-bottom:10px;" onmouseover="this.style.background='rgba(212,175,55,0.12)'" onmouseout="this.style.background='transparent'">
+                <i class="fas fa-user-circle" style="color:#3b5543;"></i>
+                <span data-ar="ملفي الشخصي" data-fr="Mon Profil">ملفي الشخصي</span>
+            </button>
+
+            <button id="langToggleBtn" onclick="toggleLang()" style="width:100%;padding:8px 12px;border-radius:20px;border:2px solid var(--primary,#4a7c59);background:transparent;color:var(--primary,#4a7c59);cursor:pointer;font-size:13px;font-family:inherit;display:flex;align-items:center;gap:8px;justify-content:center;transition:all 0.3s;">
+                <i class="fas fa-language"></i>
+                <span id="langBtnLabel" data-i18n="sidebar.langToggle">Français</span>
+            </button>
+           
+            <button id="deconnexionBtn" onclick="deconnexion()" style="width:100%;padding:8px 12px;border-radius:20px;border:2px solid #e53e3e;background:transparent;color:#e53e3e;cursor:pointer;font-size:13px;font-family:inherit;display:flex;align-items:center;gap:8px;justify-content:center;transition:all 0.3s;margin-top:12px;">
+                <i class="fas fa-sign-out-alt"></i>
+                <span data-i18n="sidebar.logout">تسجيل الخروج</span>
+            </button>
+        </div>
+
+        <!-- المحتوى الرئيسي / Contenu principal -->
+        <div class="content" id="mainContent">
+            <!-- سيتم تغيير المحتوى ديناميكياً -->
+        </div>
+    </div>
+
+    <!-- نافذة تفاصيل الملف / Modale des détails -->
+    <div class="details-modal" id="detailsModal">
+        <div class="details-content">
+            <div class="details-header">
+                <div style="font-size: 24px; font-weight: 800;" id="detailsName"></div>
+                <div style="opacity: 0.9;" id="detailsId"></div>
+            </div>
+            
+            <div id="detailsContent"></div>
+            
+            <div class="action-buttons" style="justify-content: center; margin-top: 20px;">
+                <button class="btn btn-view" onclick="closeDetailsModal()">
+                    <i class="fas fa-times"></i>
+                    <span data-i18n="common.close">إغلاق</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Système i18n partagé - يجب تحميله قبل admin.js -->
+    <script src="../js/i18n.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>
